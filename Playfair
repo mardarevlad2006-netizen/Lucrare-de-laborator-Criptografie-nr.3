@@ -1,0 +1,79 @@
+ALFABET = "AĂÂBCDEFGHIÎJKLMNOPQRSȘTȚUVWXYZ"
+
+def creeaza_matrice(cheie):
+    
+    cheie = cheie.upper().replace(" ", "")
+    caractere = ""
+    for c in cheie + ALFABET:
+        if c not in caractere:
+            caractere += c
+    
+    
+    caractere += "." * (36 - len(caractere))
+    
+    # Împarte în matrice 6x6
+    return [caractere[i:i+6] for i in range(0, 36, 6)]
+
+def gaseste_pozitie(matrice, litera):
+    for rand in range(6):
+        for coloana in range(6):
+            if matrice[rand][coloana] == litera:
+                return rand, coloana
+    return None, None
+
+def pregateste_text(text):
+    text = text.upper().replace(" ", "")
+    rezultat = ""
+    i = 0
+    
+    while i < len(text):
+        rezultat += text[i]
+        
+        
+        if i + 1 < len(text) and text[i] != text[i+1]:
+            rezultat += text[i+1]
+            i += 2
+        else:
+            rezultat += 'X'
+            i += 1
+    
+    return rezultat
+
+def cripteaza_decripteaza(text, matrice, criptare=True):
+    rezultat = ""
+    directie = 1 if criptare else -1
+    
+    for i in range(0, len(text), 2):
+        r1, c1 = gaseste_pozitie(matrice, text[i])
+        r2, c2 = gaseste_pozitie(matrice, text[i+1])
+        
+        if r1 == r2:  # Același rând
+            rezultat += matrice[r1][(c1 + directie) % 6]
+            rezultat += matrice[r2][(c2 + directie) % 6]
+        elif c1 == c2:  # Aceeași coloană
+            rezultat += matrice[(r1 + directie) % 6][c1]
+            rezultat += matrice[(r2 + directie) % 6][c2]
+        else:  # Dreptunghi
+            rezultat += matrice[r1][c2]
+            rezultat += matrice[r2][c1]
+    
+    return rezultat
+
+
+optiune = input("Alege opțiunea (criptare/decriptare): ").lower()
+cheie = input("Introdu cheia (minim 7 litere): ")
+
+if len(cheie) < 7:
+    print("Cheia trebuie să aibă cel puțin 7 litere!")
+else:
+    matrice = creeaza_matrice(cheie)
+    
+    print("\nMatricea Playfair 6x6:")
+    for rand in matrice:
+        print(" ".join(rand))
+    
+    text = input("\nIntrodu textul: ")
+    text_pregătit = pregateste_text(text)
+    
+    rezultat = cripteaza_decripteaza(text_pregătit, matrice, optiune == "criptare")
+    print(f"\nRezultat: {rezultat}")
